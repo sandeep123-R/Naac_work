@@ -1,0 +1,265 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mid Paper</title>
+    <style>
+        /* --- PRINT SETTINGS --- */
+        @media print {
+            @page { size: A4; margin: 0.5cm; }
+            body { -webkit-print-color-adjust: exact; margin: 0; padding: 0; }
+            /* Hide buttons when printing */
+            .no-print { display: none !important; }
+            .page { border: none; box-shadow: none; width: 100%; margin: 0; }
+        }
+
+        /* SCREEN SETTINGS */
+        body { background: #525659; font-family: 'Times New Roman', serif; margin: 0; padding: 20px; }
+        
+        .page {
+            background: white; width: 210mm; min-height: 297mm;
+            padding: 10mm 15mm; margin: auto; box-sizing: border-box;
+            position: relative;
+        }
+
+        /* --- BUTTON CONTAINER (FIXED TOP RIGHT) --- */
+        .button-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;     /* Makes them sit side-by-side */
+            gap: 15px;         /* Space between the two buttons */
+            z-index: 1000;
+        }
+
+        /* --- BUTTONS COMMON STYLE --- */
+        .nav-btn {
+            padding: 12px 24px; 
+            font-size: 14px; 
+            font-weight: bold; 
+            border-radius: 5px; 
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            font-family: sans-serif;
+            transition: transform 0.2s;
+            border: none;
+            color: white;
+            display: inline-block;
+        }
+        .nav-btn:hover { transform: translateY(-2px); }
+
+        /* 1. BACK BUTTON (Blue) */
+        .back-btn {
+            background-color: #34495e; 
+        }
+        .back-btn:hover { background-color: #2c3e50; }
+
+        /* 2. SAVE BUTTON (Red) */
+        .pdf-btn {
+            background-color: #e74c3c; 
+        }
+        .pdf-btn:hover { background-color: #c0392b; }
+
+
+        /* HEADER LAYOUT */
+        .header-table { 
+            width: 100%; 
+            border: none; 
+            margin-bottom: 15px; 
+            border-collapse: collapse;
+        }
+        .header-table td { border: none; vertical-align: top; }
+        
+        .logo-cell { 
+            width: 80px; 
+            padding-right: 15px; 
+        }
+        
+        .text-cell { 
+            text-align: left; 
+        }
+        
+        .college-title { 
+            font-size: 14pt; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            margin-bottom: 2px;
+        }
+        .college-details { 
+            font-size: 11pt; 
+            font-style: italic; 
+            line-height: 1.3;
+        }
+
+        .exam-title { 
+            text-align: center; 
+            font-weight: bold; 
+            font-size: 14pt; 
+            margin: 10px 0 10px 0; 
+            text-transform: uppercase; 
+        }
+
+        /* DETAILS BOX */
+        table.details { 
+            width: 100%; 
+            border-collapse: collapse; 
+            border: 2px solid black; 
+            font-size: 12pt; 
+        }
+        table.details td { 
+            border: 1px solid black; 
+            padding: 4px 8px; 
+            vertical-align: middle;
+        }
+        
+        .lbl { 
+            font-weight: bold; 
+            width: 35%; 
+            background-color: #f9f9f9; 
+        }
+
+        /* SECTIONS */
+        .sec-header { 
+            text-align: center; font-weight: bold; text-decoration: underline; 
+            margin-top: 20px; font-size: 12pt; text-transform: uppercase;
+        }
+        .sec-meta { 
+            display: flex; justify-content: space-between; font-weight: bold; 
+            font-size: 12pt; margin-bottom: 10px; margin-top: 5px;
+        }
+
+        /* QUESTIONS */
+        .q-block { margin-bottom: 15px; font-size: 12pt; }
+        .q-row { display: flex; }
+        .q-no { width: 30px; font-weight: bold; }
+        .q-txt { flex: 1; }
+        .q-k { float: right; font-weight: bold; margin-left: 10px; }
+        .or { text-align: center; font-weight: bold; margin: 4px 0; font-size: 11pt; }
+    </style>
+</head>
+<body>
+
+    <div class="button-container no-print">
+        <a href="{% url 'landing' %}" class="nav-btn back-btn">⬅ Back to Menu</a>
+        <button class="nav-btn pdf-btn" onclick="window.print()">🖨️ Save as PDF</button>
+    </div>
+
+    <div class="page">
+        <table class="header-table">
+            <tr>
+                <td class="logo-cell">
+                    <img src="{% static 'logo.png' %}" style="width: 80px; height: auto;">
+                </td>
+                <td class="text-cell">
+                    <div class="college-title">PARVATHANENI BRAHMAYYA</div>
+                    <div class="college-title">SIDDHARTHA COLLEGE OF ARTS & SCIENCE</div>
+                    <div class="college-details" style="font-weight: bold;">Autonomous</div>
+                    <div class="college-details">Siddhartha Nagar, Vijayawada-520010</div>
+                    <div class="college-details">Re-accredited at 'A+' by the NAAC</div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="exam-title">{{ data.assessment_name }}</div>
+
+        <table class="details">
+            <tr>
+                <td class="lbl">SET No</td>
+                <td colspan="3">{{ data.set_no|default:"1" }}</td>
+            </tr>
+            <tr>
+                <td class="lbl">Course Code & Title of the Course:</td>
+                <td colspan="3" style="font-weight: bold; text-transform: uppercase;">{{ data.course_title }}</td>
+            </tr>
+            <tr>
+                <td class="lbl">Offered to:</td>
+                <td colspan="3">{{ data.offered_to }}</td>
+            </tr>
+            
+            <tr>
+                <td class="lbl">Category:</td>
+                <td>-</td>
+                <td class="lbl" style="text-align: center; width: 15%;">SEMESTER</td>
+                <td style="text-align: center; width: 10%;">{{ data.semester }}</td>
+            </tr>
+            
+            <tr>
+                <td class="lbl">Max. Marks for IA Test</td>
+                <td colspan="3">{{ data.max_marks }}</td>
+            </tr>
+            <tr>
+                <td class="lbl">Max.Time</td>
+                <td colspan="3">{{ data.max_time }}</td>
+            </tr>
+            <tr>
+                <td class="lbl">Name of the Paper Setter</td>
+                <td colspan="3">{{ data.setter_name }}</td>
+            </tr>
+            <tr>
+                <td class="lbl">Signature of the HOD</td>
+                <td colspan="3" style="height: 35px;"></td>
+            </tr>
+        </table>
+
+        <div class="sec-header">Section- A</div>
+        <div class="sec-meta">
+            <span>Answer All Questions.</span>
+            <span>2x5=10M</span>
+        </div>
+
+        <div class="q-block">
+            <div class="q-row">
+                <div class="q-no">1.</div>
+                <div class="q-txt">
+                    (a) {{ data.q1a }} <span class="q-k">- {{ data.q1a_k }}</span>
+                    <div class="or">(or)</div>
+                    (b) {{ data.q1b }} <span class="q-k">- {{ data.q1b_k }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="q-block">
+            <div class="q-row">
+                <div class="q-no">2.</div>
+                <div class="q-txt">
+                    (a) {{ data.q2a }} <span class="q-k">- {{ data.q2a_k }}</span>
+                    <div class="or">(or)</div>
+                    (b) {{ data.q2b }} <span class="q-k">- {{ data.q2b_k }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sec-header">Section- B</div>
+        <div class="sec-meta">
+            <span>Answer ALL Questions.</span>
+            <span>2x10=20M</span>
+        </div>
+
+        <div class="q-block">
+            <div class="q-row">
+                <div class="q-no">3.</div>
+                <div class="q-txt">
+                    (a) {{ data.q3a }} <span class="q-k">- {{ data.q3a_k }}</span>
+                    <div class="or">(or)</div>
+                    (b) {{ data.q3b }} <span class="q-k">- {{ data.q3b_k }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="q-block">
+            <div class="q-row">
+                <div class="q-no">4.</div>
+                <div class="q-txt">
+                    (a) {{ data.q4a }} <span class="q-k">- {{ data.q4a_k }}</span>
+                    <div class="or">(or)</div>
+                    (b) {{ data.q4b }} <span class="q-k">- {{ data.q4b_k }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">***</div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,315 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | PB Siddhartha College</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+
+        body {
+            height: 100vh;
+            width: 100%;
+            overflow: hidden; 
+            display: flex;
+        }
+
+        /* --- LEFT SIDE: BRANDING --- */
+        .brand-section {
+            width: 45%; 
+            background-color: #002147; 
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo-container {
+            width: 160px;
+            height: 160px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .logo-container img { width: 100px; height: auto; }
+
+        .brand-section h1 {
+            font-size: 32px; font-weight: 700; margin-bottom: 15px;
+            text-transform: uppercase; letter-spacing: 1px; line-height: 1.3;
+        }
+
+        .brand-section h3 {
+            font-size: 18px; font-weight: 300; opacity: 0.9;
+            margin-bottom: 50px; letter-spacing: 0.5px;
+        }
+
+        .brand-footer {
+            position: absolute; bottom: 30px; font-size: 12px; opacity: 0.5;
+        }
+
+        /* --- RIGHT SIDE: FORM --- */
+        .form-section {
+            width: 55%; 
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+        }
+
+        .login-wrapper { width: 100%; max-width: 500px; } /* Increased width slightly for 3 buttons */
+
+        /* --- UPDATED: 3-WAY TAB SWITCHER --- */
+        .role-switch-container {
+            position: relative;
+            display: flex;
+            width: 100%;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #f0f0f0; 
+        }
+
+        .role-option {
+            flex: 1;
+            text-align: center;
+            padding: 15px 5px; /* Reduced padding slightly */
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px; /* Adjusted font size */
+            color: #8898aa; 
+            transition: color 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .role-option.active {
+            color: #536dfe; 
+            font-weight: 700;
+        }
+
+        /* THE SLIDING LINE (UPDATED FOR 3 ITEMS) */
+        .glider {
+            position: absolute;
+            bottom: -2px; 
+            left: 0;
+            width: 33.33%; /* 100% divided by 3 */
+            height: 3px; 
+            background: linear-gradient(90deg, #536dfe, #7c4dff);
+            transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+            z-index: 5;
+        }
+
+        /* Animation Classes for 3 Positions */
+        .pos-1 .glider { transform: translateX(0%); }
+        .pos-2 .glider { transform: translateX(100%); }
+        .pos-3 .glider { transform: translateX(200%); }
+
+
+        /* --- FORM ELEMENTS --- */
+        .form-header {
+            margin-bottom: 30px; text-align: left;
+        }
+
+        .form-header h2 {
+            font-size: 28px; color: #1a1a1a; font-weight: 700; margin-bottom: 8px;
+        }
+
+        .form-header p { color: #666; font-size: 14px; }
+
+        .form-group { margin-bottom: 25px; }
+
+        label {
+            display: block; margin-bottom: 10px; font-size: 12px;
+            font-weight: 700; color: #6b7c93; text-transform: uppercase; letter-spacing: 0.8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #eef1f6;
+            border-radius: 8px;
+            background-color: #fcfcfc;
+            transition: all 0.2s ease;
+            color: #333;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #536dfe; 
+            background-color: white;
+            box-shadow: 0 4px 12px rgba(83, 109, 254, 0.1); 
+        }
+
+        .btn-submit {
+            width: 100%; padding: 16px;
+            background: linear-gradient(90deg, #002147, #003366);
+            color: white;
+            font-size: 16px; font-weight: 700;
+            border: none; border-radius: 8px;
+            cursor: pointer; margin-top: 10px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(0, 33, 71, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-submit:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 33, 71, 0.3);
+        }
+
+        .alert-box {
+            background-color: #ffebee; color: #c62828; padding: 15px;
+            border-radius: 8px; margin-bottom: 30px; font-size: 14px;
+            border: 1px solid #ffcdd2;
+        }
+
+        .footer-copy {
+            margin-top: 50px; color: #b0b8c1; font-size: 13px; text-align: center; line-height: 1.6;
+        }
+
+        .dev-name { color: #002147; font-weight: 700; text-decoration: none; }
+        
+        .team-highlight {
+            font-weight: 900;
+            background: linear-gradient(45deg, #2196F3, #9C27B0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; overflow-y: auto; }
+            .brand-section { width: 100%; height: 35vh; padding: 20px; }
+            .logo-container { width: 100px; height: 100px; margin-bottom: 15px; }
+            .logo-container img { width: 60px; }
+            .brand-section h1 { font-size: 22px; margin-bottom: 5px; }
+            .brand-section h3 { font-size: 14px; margin-bottom: 0; }
+            .brand-footer { display: none; }
+            .form-section { width: 100%; height: auto; padding: 40px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="brand-section">
+        <div class="logo-container">
+            <img src="{% static 'logo.png' %}" alt="PBSC Logo">
+        </div>
+        <h1>PB Siddhartha College</h1>
+        <h3>Arts & Science (Autonomous)</h3>
+        <div class="brand-footer">NAAC Accreditation Management System v2.0</div>
+    </div>
+
+    <div class="form-section">
+        <div class="login-wrapper">
+            
+            <div class="form-header">
+                <h2 id="login-title">Faculty Sign In</h2>
+                <p>Welcome back! Please enter your details.</p>
+            </div>
+
+            <div class="role-switch-container pos-1" id="switch-container">
+                <div class="glider"></div> 
+                
+                <div class="role-option active" id="btn-faculty" onclick="switchRole('faculty')">Faculty</div>
+                <div class="role-option" id="btn-hod" onclick="switchRole('hod')">HOD</div>
+                <div class="role-option" id="btn-admin" onclick="switchRole('admin')">Principal</div>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert-box">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" autocomplete="off">
+                {% csrf_token %}
+                <input type="hidden" name="role" id="role-input" value="faculty">
+                
+                <input type="text" style="display:none; opacity:0; position:absolute; left:-9999px;">
+                <input type="password" style="display:none; opacity:0; position:absolute; left:-9999px;">
+
+                <div class="form-group">
+                    <label id="label-id">FACULTY ID</label>
+                    <input type="text" name="user_id" placeholder="Enter ID" required autocomplete="new-user-id">
+                </div>
+
+                <div class="form-group">
+                    <label>PASSWORD</label>
+                    <input type="password" name="password" placeholder="••••••••" required autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="btn-submit">Login Account</button>
+            </form>
+
+            <div class="footer-copy">
+                &copy; 2026 PB Siddhartha College of Arts & Science
+                <br>
+                Designed & Developed by <span class="dev-name">R Sandeep Kumar</span>
+                <br>
+                Team <a href="https://auraailyf.vercel.app" target="_blank" class="team-highlight">AURAAILYF</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchRole(role) {
+            const container = document.getElementById('switch-container');
+            const btnFaculty = document.getElementById('btn-faculty');
+            const btnHod = document.getElementById('btn-hod');
+            const btnAdmin = document.getElementById('btn-admin');
+            
+            const roleInput = document.getElementById('role-input');
+            const title = document.getElementById('login-title');
+            const label = document.getElementById('label-id');
+
+            // Set Value for Backend
+            roleInput.value = role;
+
+            // Reset Animation Classes
+            container.classList.remove('pos-1', 'pos-2', 'pos-3');
+            
+            // Reset Text Colors
+            btnFaculty.classList.remove('active');
+            btnHod.classList.remove('active');
+            btnAdmin.classList.remove('active');
+
+            if (role === 'faculty') {
+                container.classList.add('pos-1');
+                btnFaculty.classList.add('active');
+                
+                title.innerText = "Faculty Sign In";
+                label.innerText = "FACULTY ID";
+            } 
+            else if (role === 'hod') {
+                container.classList.add('pos-2');
+                btnHod.classList.add('active');
+                
+                title.innerText = "HOD Sign In";
+                label.innerText = "HOD ID";
+            } 
+            else if (role === 'admin') {
+                container.classList.add('pos-3');
+                btnAdmin.classList.add('active');
+                
+                title.innerText = "Principal Sign In";
+                label.innerText = "ADMIN ID";
+            }
+        }
+    </script>
+
+</body>
+</html>

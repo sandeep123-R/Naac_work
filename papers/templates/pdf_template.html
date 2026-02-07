@@ -1,0 +1,508 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Syllabus Output</title>
+    <style>
+        /* ================== PAGE SETUP ================== */
+        @page {
+            size: A4;
+            margin: 10mm;
+        }
+        @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .no-print { display: none; }
+            .page-break { page-break-before: always; }
+        }
+
+        body {
+            font-family: "Times New Roman", serif;
+            font-size: 11pt;
+            line-height: 1.3;
+            max-width: 210mm;
+            margin: 0 auto;
+            color: #000;
+            padding: 10mm;
+        }
+
+        /* ================== UTILS ================== */
+        .bold { font-weight: bold; }
+        .center { text-align: center; }
+        .italic { font-style: italic; }
+        .uppercase { text-transform: uppercase; }
+        .underline { text-decoration: underline; }
+
+        /* ================== TABLE STYLING ================== */
+        /* This class removes gaps between stacked tables */
+        .stack-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 0; /* No gap between sections */
+        }
+        
+        td, th {
+            border: 1px solid black;
+            padding: 5px;
+            vertical-align: middle;
+            text-align: left;
+        }
+
+        /* Removes top border for stacked tables to prevent double lines */
+        .no-top-border td { border-top: none; }
+
+        /* Header Table */
+        .header-table { margin-bottom: 20px; }
+        .header-table td { border: none; }
+
+        /* Question Paper Styles */
+        .question-row { 
+    margin-bottom: 8px; 
+    text-align: justify; 
+    
+    /* This moves the questions to the middle */
+    width: 85%;       /* Limits width so it doesn't touch edges */
+    margin-left: auto; /* Auto margin left + right = Center */
+    margin-right: auto;
+}
+        .or-text { text-align: center; font-weight: bold; margin: 5px 0; }
+        
+        /* Column Width Helpers */
+        .w-25 { width: 25%; }
+        .w-label { width: 20%; font-weight: bold; } /* Adjust label width */
+        /* ================== THE MAGIC BOX STYLES ================== */
+/* This makes the separate tables look like ONE big box */
+.box-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid black; /* Thick outer border */
+    margin-bottom: 0;
+}
+
+.box-table td {
+    border: 1px solid black;
+    padding: 5px;
+    vertical-align: middle;
+    text-align: left;
+}
+
+/* Removes double borders so they merge perfectly */
+.merge-top { border-top: none; }
+.merge-bottom { border-bottom: none; }
+
+/* EXACT COLUMN WIDTHS FROM YOUR IMAGE */
+.label-col { width: 22%; font-weight: bold; }
+.val-col { width: 28%; }
+
+/* L-T-P-C Specific Widths (8 Columns Side-by-Side) */
+.ltpc-label { width: 5%; text-align: center; font-weight: bold; }
+.ltpc-val   { width: 20%; text-align: center; }
+
+/* Add this to your <style> block */
+.section-header {
+    width: 85%;       /* Same width as questions */
+    margin-left: auto; /* Centers the block */
+    margin-right: auto;
+    margin-bottom: 10px;
+    text-align: left; /* Keeps text aligned left inside the centered block */
+}
+/* ================== FLOATING CONTROL PANEL ================== */
+.control-panel {
+    position: fixed;
+    top: 20px;
+    right: 30px;
+    background: white;
+    padding: 10px 20px;
+    border-radius: 50px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    display: flex;
+    gap: 15px;
+    z-index: 9999;
+    align-items: center;
+    border: 1px solid #ddd;
+}
+
+.btn {
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.btn-print { background: #333; color: white; }
+.btn-print:hover { background: #000; }
+
+.btn-menu { background: #007bff; color: white; }
+.btn-menu:hover { background: #0056b3; }
+
+.btn-logout { background: #ff4757; color: white; }
+.btn-logout:hover { background: #e84118; }
+
+/* HIDE ON PRINT */
+@media print {
+    .control-panel { display: none !important; }
+}
+    </style>
+</head>
+<body>
+    <div class="control-panel">
+    <button onclick="window.print()" class="btn btn-print">🖨️ Print / Save</button>
+
+    {% if request.GET.role != 'hod' %}
+        <a href="{% url 'landing' %}" class="btn btn-menu">🏠 Menu</a>
+    {% endif %}
+
+    <a href="{% url 'logout' %}" class="btn btn-logout">🚪 Logout</a>
+</div>
+
+    <table class="header-table">
+        <tr>
+            <td style="width: 15%; text-align: center;">
+                <img src="{% static 'logo.png' %}" alt="College Logo" style="width: 100px; height: auto;">
+            </td>
+            <td style="width: 85%; text-align: left; vertical-align: top; padding-left: 15px;">
+                <div class="uppercase bold" style="font-size: 14pt; line-height: 1.2;">PARVATHANENI BRAHMAYYA</div>
+                <div class="uppercase bold" style="font-size: 14pt; line-height: 1.2;">SIDDHARTHA COLLEGE OF ARTS & SCIENCE</div>
+                
+                <div class="bold italic" style="font-size: 11pt; margin-top: 5px;">Autonomous</div>
+                
+                <div style="font-size: 11pt;">Siddhartha Nagar, Vijayawada–520010</div>
+                
+                <div class="bold italic" style="font-size: 11pt;">Re-accredited at 'A+' by the NAAC</div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="box-table merge-bottom">
+    <tr>
+        <td class="label-col">Course Code</td>
+        <td class="bold val-col">{{ data.course_code }}</td>
+        <td class="label-col">Title of the Course</td>
+        <td class="bold val-col">{{ data.course_title }}</td>
+    </tr>
+    <tr>
+        <td class="label-col">Offered to: (Programme/s)</td>
+        <td colspan="3">{{ data.offered_to }}</td>
+    </tr>
+</table>
+
+<table class="box-table merge-top merge-bottom" style="margin-top: -1px;">
+    <tr>
+        <td class="ltpc-label">L</td>
+        <td class="ltpc-val bold">{{ data.L }}</td>
+        <td class="ltpc-label">T</td>
+        <td class="ltpc-val bold">{{ data.T }}</td>
+        <td class="ltpc-label">P</td>
+        <td class="ltpc-val bold">{{ data.P }}</td>
+        <td class="ltpc-label">C</td>
+        <td class="ltpc-val bold">{{ data.C }}</td>
+    </tr>
+</table>
+
+<table class="box-table merge-top" style="margin-top: -1px; margin-bottom: 20px;">
+    <tr>
+        <td class="label-col">Year of Introduction:</td>
+        <td class="center bold val-col">{{ data.year_intro }}</td>
+        <td class="label-col">Semester:</td>
+        <td class="center bold val-col">{{ data.semester }}</td>
+    </tr>
+    <tr>
+        <td class="label-col">Course Category:</td>
+        <td class="bold">{{ data.category }}</td>
+        <td class="label-col">Course Relates to:</td>
+        <td>{{ data.relates_to }}</td>
+    </tr>
+    <tr>
+        <td class="label-col">Year of Revision:</td>
+        <td>{{ data.revision_year }}</td>
+        <td class="label-col">Percentage:</td>
+        <td>{{ data.percentage }}</td>
+    </tr>
+    <tr>
+        <td class="label-col">Type of the Course:</td>
+        <td colspan="3" class="bold uppercase">{{ data.course_type }}</td>
+    </tr>
+    <tr>
+        <td class="label-col">Crosscutting Issues of the Course:</td>
+        <td colspan="3">{{ data.crosscutting }}</td>
+    </tr>
+    <tr>
+        <td class="label-col">Pre-requisites, if any</td>
+        <td colspan="3">{{ data.prerequisites }}</td>
+    </tr>
+</table>
+    <div class="bold underline">Course Description:</div>
+    <div style="text-align: justify; margin-bottom: 15px;">{{ data.course_description }}</div>
+
+    <div class="bold underline">Course Aims and Objectives:</div>
+    <table style="width: 100%; border-collapse: collapse;">
+        <tr>
+            <th class="center" style="width: 10%;">S.NO</th>
+            <th>COURSE OBJECTIVES</th>
+        </tr>
+        <tr><td class="center">1</td><td>{{ data.obj_1 }}</td></tr>
+        <tr><td class="center">2</td><td>{{ data.obj_2 }}</td></tr>
+        <tr><td class="center">3</td><td>{{ data.obj_3 }}</td></tr>
+        <tr><td class="center">4</td><td>{{ data.obj_4 }}</td></tr>
+        <tr><td class="center">5</td><td>{{ data.obj_5 }}</td></tr>
+    </table>
+
+    <div class="page-break"></div>
+
+    <div class="bold" style="font-size: 12pt;">Course Outcomes</div>
+    <p>At the end of the course, the student will be able to...</p>
+
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">
+        <tr>
+            <th class="center" style="width: 10%;">CO NO</th>
+            <th class="center" style="width: 50%;">COURSE OUTCOME</th>
+            <th class="center" style="width: 10%;">BTL</th>
+            <th class="center" style="width: 15%;">PO</th>
+            <th class="center" style="width: 15%;">PSO</th>
+        </tr>
+        <tr><td class="center bold">CO1</td><td>{{ data.co1_desc }}</td><td class="center">{{ data.co1_btl }}</td><td class="center">{{ data.co1_po }}</td><td class="center">{{ data.co1_pso }}</td></tr>
+        <tr><td class="center bold">CO2</td><td>{{ data.co2_desc }}</td><td class="center">{{ data.co2_btl }}</td><td class="center">{{ data.co2_po }}</td><td class="center">{{ data.co2_pso }}</td></tr>
+        <tr><td class="center bold">CO3</td><td>{{ data.co3_desc }}</td><td class="center">{{ data.co3_btl }}</td><td class="center">{{ data.co3_po }}</td><td class="center">{{ data.co3_pso }}</td></tr>
+        <tr><td class="center bold">CO4</td><td>{{ data.co4_desc }}</td><td class="center">{{ data.co4_btl }}</td><td class="center">{{ data.co4_po }}</td><td class="center">{{ data.co4_pso }}</td></tr>
+        <tr><td class="center bold">CO5</td><td>{{ data.co5_desc }}</td><td class="center">{{ data.co5_btl }}</td><td class="center">{{ data.co5_po }}</td><td class="center">{{ data.co5_pso }}</td></tr>
+    </table>
+    <div class="italic" style="font-size: 10pt; margin-bottom: 20px;">For BTL: K1: Remember; K2: Understand; K3: Apply; K4: Analyze; K5: Evaluate; K6: Create</div>
+
+    <table style="width: 100%; border-collapse: collapse; text-align: center;">
+        <tr><td colspan="10" class="bold center" style="border-bottom: 2px solid black;">CO-PO MATRIX</td></tr>
+        <tr>
+            <th class="center">CO NO</th>
+            <th>PO1</th><th>PO2</th><th>PO3</th><th>PO4</th><th>PO5</th><th>PO6</th><th>PO7</th><th>PSO1</th><th>PSO2</th>
+        </tr>
+        <tr><td class="bold">CO1</td><td>{{ data.co1_po1 }}</td><td>{{ data.co1_po2 }}</td><td>{{ data.co1_po3 }}</td><td>{{ data.co1_po4 }}</td><td>{{ data.co1_po5 }}</td><td>{{ data.co1_po6 }}</td><td>{{ data.co1_po7 }}</td><td>{{ data.co1_pso1 }}</td><td>{{ data.co1_pso2 }}</td></tr>
+        <tr><td class="bold">CO2</td><td>{{ data.co2_po1 }}</td><td>{{ data.co2_po2 }}</td><td>{{ data.co2_po3 }}</td><td>{{ data.co2_po4 }}</td><td>{{ data.co2_po5 }}</td><td>{{ data.co2_po6 }}</td><td>{{ data.co2_po7 }}</td><td>{{ data.co2_pso1 }}</td><td>{{ data.co2_pso2 }}</td></tr>
+        <tr><td class="bold">CO3</td><td>{{ data.co3_po1 }}</td><td>{{ data.co3_po2 }}</td><td>{{ data.co3_po3 }}</td><td>{{ data.co3_po4 }}</td><td>{{ data.co3_po5 }}</td><td>{{ data.co3_po6 }}</td><td>{{ data.co3_po7 }}</td><td>{{ data.co3_pso1 }}</td><td>{{ data.co3_pso2 }}</td></tr>
+        <tr><td class="bold">CO4</td><td>{{ data.co4_po1 }}</td><td>{{ data.co4_po2 }}</td><td>{{ data.co4_po3 }}</td><td>{{ data.co4_po4 }}</td><td>{{ data.co4_po5 }}</td><td>{{ data.co4_po6 }}</td><td>{{ data.co4_po7 }}</td><td>{{ data.co4_pso1 }}</td><td>{{ data.co4_pso2 }}</td></tr>
+        <tr><td class="bold">CO5</td><td>{{ data.co5_po1 }}</td><td>{{ data.co5_po2 }}</td><td>{{ data.co5_po3 }}</td><td>{{ data.co5_po4 }}</td><td>{{ data.co5_po5 }}</td><td>{{ data.co5_po6 }}</td><td>{{ data.co5_po7 }}</td><td>{{ data.co5_pso1 }}</td><td>{{ data.co5_pso2 }}</td></tr>
+    </table>
+    <div class="italic" style="font-size: 10pt;">Use codes 3,2,1 for High, Moderate and Low correlation Between CO-PO-PSO respectively</div>
+
+    <div class="page-break"></div>
+
+    
+    <div style="margin-bottom: 10px;">
+        <span class="bold">Unit 1: {{ data.unit1_title }}</span> ({{ data.unit1_hours }} Hours)<br>
+        <span style="font-style: italic;">Topics Covered:</span>
+        <div style="text-align: justify; margin-left: 0;">{{ data.unit1_content }}</div>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <span class="bold">Unit 2: {{ data.unit2_title }}</span> ({{ data.unit2_hours }} Hours)<br>
+        <span style="font-style: italic;">Topics Covered:</span>
+        <div style="text-align: justify; margin-left: 0;">{{ data.unit2_content }}</div>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <span class="bold">Unit 3: {{ data.unit3_title }}</span> ({{ data.unit3_hours }} Hours)<br>
+        <span style="font-style: italic;">Topics Covered:</span>
+        <div style="text-align: justify; margin-left: 0;">{{ data.unit3_content }}</div>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <span class="bold">Unit 4: {{ data.unit4_title }}</span> ({{ data.unit4_hours }} Hours)<br>
+        <span style="font-style: italic;">Topics Covered:</span>
+        <div style="text-align: justify; margin-left: 0;">{{ data.unit4_content }}</div>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <span class="bold">Unit 5: {{ data.unit5_title }}</span> ({{ data.unit5_hours }} Hours)<br>
+        <span style="font-style: italic;">Topics Covered:</span>
+        <div style="text-align: justify; margin-left: 0;">{{ data.unit5_content }}</div>
+    </div>
+
+    <div class="page-break"></div>
+
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1px solid black;">
+        <thead>
+            <tr><th colspan="2" class="center bold" style="background-color: #f0f0f0;">Unit-wise one Application</th></tr>
+            <tr>
+                <th class="center bold" style="width: 15%;">Unit No.</th>
+                <th class="bold">Application of Concepts</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td class="center bold">Unit 1</td><td>{{ data.unit1_examples|default:"-" }}</td></tr>
+            <tr><td class="center bold">Unit 2</td><td>{{ data.unit2_examples|default:"-" }}</td></tr>
+            <tr><td class="center bold">Unit 3</td><td>{{ data.unit3_examples|default:"-" }}</td></tr>
+            <tr><td class="center bold">Unit 4</td><td>{{ data.unit4_examples|default:"-" }}</td></tr>
+            <tr><td class="center bold">Unit 5</td><td>{{ data.unit5_examples|default:"-" }}</td></tr>
+        </tbody>
+    </table>
+
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1px solid black;">
+        <thead>
+            <tr><th colspan="2" class="center bold" style="background-color: #f0f0f0;">Unit-wise one Activity</th></tr>
+            <tr>
+                <th class="center bold" style="width: 15%;">Unit No.</th>
+                <th class="bold">Activity</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td class="center bold">Unit 1</td><td>{{ data.unit1_exercises|default:"-" }}</td></tr>
+            <tr><td class="center bold">Unit 2</td><td>{{ data.unit2_exercises|default:"-" }}</td></tr>
+            <tr><td class="center bold">Unit 3</td><td>{{ data.unit3_exercises|default:"-" }}</td></tr>
+            <tr><td class="center bold">Unit 4</td><td>{{ data.unit4_exercises|default:"-" }}</td></tr>
+            <tr><td class="center bold">Unit 5</td><td>{{ data.unit5_exercises|default:"-" }}</td></tr>
+        </tbody>
+    </table>
+
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1px solid black;">
+        <thead>
+            <tr><th colspan="2" class="center bold" style="background-color: #f0f0f0;">Unit-wise one Web Resources</th></tr>
+            <tr>
+                <th class="center bold" style="width: 15%;">Unit No.</th>
+                <th class="bold">Web Resource</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td class="center bold">Unit 1</td><td style="color: blue;">{{ data.unit1_resources|default:"-" }}</td></tr>
+            <tr><td class="center bold">Unit 2</td><td style="color: blue;">{{ data.unit2_resources|default:"-" }}</td></tr>
+            <tr><td class="center bold">Unit 3</td><td style="color: blue;">{{ data.unit3_resources|default:"-" }}</td></tr>
+            <tr><td class="center bold">Unit 4</td><td style="color: blue;">{{ data.unit4_resources|default:"-" }}</td></tr>
+            <tr><td class="center bold">Unit 5</td><td style="color: blue;">{{ data.unit5_resources|default:"-" }}</td></tr>
+        </tbody>
+    </table>
+
+    <div class="bold underline" style="margin-top: 20px;">Text Books:</div>
+    <div>{{ data.text_books }}</div>
+    <div class="bold underline" style="margin-top: 10px;">Reference:</div>
+    <div>{{ data.references }}</div>
+
+    <div class="page-break"></div>
+{% if data.lab_course_title or data.prac_1 %}
+        <pdf:nextpage />
+        <div class="pdf-page">
+            
+            <div style="text-align: left; margin-bottom: 15px;">
+                <h3 style="text-transform: uppercase; text-decoration: underline; margin: 0;">
+                    {{ data.lab_course_title|default:"PRACTICAL SYLLABUS" }}
+                </h3>
+            </div>
+
+            <h4 style="margin-top: 0;">List of Practicals:</h4>
+            
+            <ol style="margin-left: 15px; line-height: 1.6;">
+                {% if data.prac_1 %}<li>{{ data.prac_1 }}</li>{% endif %}
+                {% if data.prac_2 %}<li>{{ data.prac_2 }}</li>{% endif %}
+                {% if data.prac_3 %}<li>{{ data.prac_3 }}</li>{% endif %}
+                {% if data.prac_4 %}<li>{{ data.prac_4 }}</li>{% endif %}
+                {% if data.prac_5 %}<li>{{ data.prac_5 }}</li>{% endif %}
+                {% if data.prac_6 %}<li>{{ data.prac_6 }}</li>{% endif %}
+                {% if data.prac_7 %}<li>{{ data.prac_7 }}</li>{% endif %}
+                {% if data.prac_8 %}<li>{{ data.prac_8 }}</li>{% endif %}
+                {% if data.prac_9 %}<li>{{ data.prac_9 }}</li>{% endif %}
+                {% if data.prac_10 %}<li>{{ data.prac_10 }}</li>{% endif %}
+            </ol>
+            
+            <div style="text-align: center; margin-top: 30px;">***</div>
+        </div>
+    {% endif %}
+    <table class="header-table">
+        <tr>
+            <td style="width: 15%; text-align: center;">
+                <img src="{% static 'logo.png' %}" alt="College Logo" style="width: 100px; height: auto;">
+            </td>
+            <td style="width: 85%; text-align: left; vertical-align: top; padding-left: 15px;">
+                <div class="uppercase bold" style="font-size: 14pt; line-height: 1.2;">PARVATHANENI BRAHMAYYA</div>
+                <div class="uppercase bold" style="font-size: 14pt; line-height: 1.2;">SIDDHARTHA COLLEGE OF ARTS & SCIENCE</div>
+                
+                <div class="bold italic" style="font-size: 11pt; margin-top: 5px;">Autonomous</div>
+                
+                <div style="font-size: 11pt;">Siddhartha Nagar, Vijayawada–520010</div>
+                
+                <div class="bold italic" style="font-size: 11pt;">Re-accredited at 'A+' by the NAAC</div>
+            </td>
+        </tr>
+    </table>
+
+    <div style="color: red; font-weight: bold; text-align: center; font-size: 12pt; margin: 15px 0;">SEMESTER -END QUESTION PAPER STRUCTURE</div>
+
+    <table style="border: 3px double black; margin-bottom: 20px; width: 100%; border-collapse: collapse;">
+        <tr>
+            <td class="bold">Course Code & Title of the Course:</td>
+            <td>{{ data.qp_course_title }}</td>
+        </tr>
+        <tr>
+            <td class="bold">Offered to:</td>
+            <td>{{ data.qp_offered_to }}</td>
+        </tr>
+        <tr>
+            <td class="bold">Category:</td>
+            <td>SEMESTER: {{ data.qp_semester }}</td>
+        </tr>
+        <tr>
+            <td class="bold">Max. Marks</td>
+            <td>{{ data.qp_max_marks }}</td>
+        </tr>
+        <tr>
+            <td class="bold">Max. Time</td>
+            <td>{{ data.qp_max_time }}</td>
+        </tr>
+    </table>
+
+    <div class="section-header">
+    <div class="bold">Section A: Short Answer Questions (20 Marks)</div>
+    <div>Answer All questions. Each question carries 4 Marks.</div>
+</div>
+
+    <div class="question-row"><b>Q1 (a)</b> {{ data.q1a }} ({{ data.q1a_btl }})</div>
+    <div class="or-text">OR</div>
+    <div class="question-row"><b>(b)</b> {{ data.q1b }} ({{ data.q1b_btl }})</div>
+
+    <div class="question-row" style="margin-top: 10px;"><b>Q2 (a)</b> {{ data.q2a }} ({{ data.q2a_btl }})</div>
+    <div class="or-text">OR</div>
+    <div class="question-row"><b>(b)</b> {{ data.q2b }} ({{ data.q2b_btl }})</div>
+    
+    <div class="question-row" style="margin-top: 10px;"><b>Q3 (a)</b> {{ data.q3a }} ({{ data.q3a_btl }})</div>
+    <div class="or-text">OR</div>
+    <div class="question-row"><b>(b)</b> {{ data.q3b }} ({{ data.q3b_btl }})</div>
+    
+    <div class="question-row" style="margin-top: 10px;"><b>Q4 (a)</b> {{ data.q4a }} ({{ data.q4a_btl }})</div>
+    <div class="or-text">OR</div>
+    <div class="question-row"><b>(b)</b> {{ data.q4b }} ({{ data.q4b_btl }})</div>
+
+    <div class="question-row" style="margin-top: 10px;"><b>Q5 (a)</b> {{ data.q5a }} ({{ data.q5a_btl }})</div>
+    <div class="or-text">OR</div>
+    <div class="question-row"><b>(b)</b> {{ data.q5b }} ({{ data.q5b_btl }})</div>
+
+    <div class="page-break"></div> 
+
+
+<div class="section-header" style="margin-top: 20px;">
+    <div class="bold">Section B: Long Answer Questions (50 Marks)</div>
+    <div>Answer all questions. Each question carries 10 Marks.</div>
+</div>
+
+    <div class="question-row"><b>Q6 (a)</b> {{ data.q6a }} ({{ data.q6a_btl }})</div>
+    <div class="or-text">OR</div>
+    <div class="question-row"><b>(b)</b> {{ data.q6b }} ({{ data.q6b_btl }})</div>
+
+    <div class="question-row" style="margin-top: 10px;"><b>Q7 (a)</b> {{ data.q7a }} ({{ data.q7a_btl }})</div>
+    <div class="or-text">OR</div>
+    <div class="question-row"><b>(b)</b> {{ data.q7b }} ({{ data.q7b_btl }})</div>
+    
+    <div class="question-row" style="margin-top: 10px;"><b>Q8 (a)</b> {{ data.q8a }} ({{ data.q8a_btl }})</div>
+    <div class="or-text">OR</div>
+    <div class="question-row"><b>(b)</b> {{ data.q8b }} ({{ data.q8b_btl }})</div>
+
+    <div class="question-row" style="margin-top: 10px;"><b>Q9 (a)</b> {{ data.q9a }} ({{ data.q9a_btl }})</div>
+    <div class="or-text">OR</div>
+    <div class="question-row"><b>(b)</b> {{ data.q9b }} ({{ data.q9b_btl }})</div>
+
+    <div class="question-row" style="margin-top: 10px;"><b>Q10 (a)</b> {{ data.q10a }} ({{ data.q10a_btl }})</div>
+    <div class="or-text">OR</div>
+    <div class="question-row"><b>(b)</b> {{ data.q10b }} ({{ data.q10b_btl }})</div>
+
+   
+</body>
+</html>

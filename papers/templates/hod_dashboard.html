@@ -1,0 +1,328 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOD Dashboard | {{ department }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET & BASIC SETUP --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        
+        body { background-color: #f0f2f5; display: flex; min-height: 100vh; }
+        
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-header h2 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+        .sidebar-header span { font-size: 12px; color: #a0aec0; text-transform: uppercase; }
+
+        .menu { flex-grow: 1; padding-top: 20px; }
+        
+        .menu-item {
+            padding: 16px 30px;
+            color: #cbd5e0;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            font-size: 15px;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255,255,255,0.05);
+            color: white;
+            border-left-color: #4299e1;
+        }
+        
+        .menu-icon { margin-right: 15px; font-size: 18px; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+            width: calc(100% - 260px);
+        }
+
+        /* --- PROFILE CARD (New & Effective) --- */
+        .profile-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            border-left: 6px solid #4299e1;
+        }
+
+        .profile-info h1 {
+            font-size: 26px;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .profile-info p {
+            color: #718096;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .role-badge {
+            background-color: #ebf8ff;
+            color: #3182ce;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .dept-box {
+            text-align: right;
+            background: #f7fafc;
+            padding: 15px 25px;
+            border-radius: 10px;
+            border: 1px solid #edf2f7;
+        }
+
+        .dept-label { font-size: 12px; color: #a0aec0; font-weight: 700; uppercase; letter-spacing: 1px; }
+        .dept-name { font-size: 20px; color: #2b6cb0; font-weight: 700; margin-top: 5px; }
+
+        /* --- SECTION TITLE --- */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .section-header h3 { color: #4a5568; font-size: 18px; font-weight: 600; }
+        .staff-count { background: #48bb78; color: white; padding: 2px 10px; border-radius: 12px; font-size: 12px; }
+
+        /* --- FACULTY LIST --- */
+        .faculty-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .faculty-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+        }
+        
+        .f-header {
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            background: #fff;
+        }
+
+        .f-avatar {
+            width: 40px; height: 40px; background: #e2e8f0; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; color: #718096; margin-right: 15px;
+        }
+
+        .f-info-group { display: flex; align-items: center; }
+
+        .f-info h3 { margin: 0; color: #2d3748; font-size: 17px; font-weight: 600; }
+        .f-info span { font-size: 13px; color: #a0aec0; }
+        
+        .f-stats { text-align: right; display: flex; align-items: center; gap: 15px; }
+        
+        .paper-badge { 
+            background: #edf2f7; color: #4a5568; padding: 6px 14px; 
+            border-radius: 20px; font-size: 13px; font-weight: 600; 
+        }
+
+        .btn-toggle {
+            background: none; border: none; color: #4299e1; 
+            cursor: pointer; font-size: 20px; transition: transform 0.3s;
+        }
+
+        /* --- DROPDOWN DETAILS --- */
+        .f-details {
+            display: none;
+            background: #f8fafc;
+            padding: 25px;
+            border-top: 1px solid #edf2f7;
+        }
+
+        .paper-item {
+            background: white;
+            padding: 18px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: border-color 0.2s;
+        }
+
+        .paper-item:hover { border-color: #cbd5e0; }
+
+        .paper-info strong { color: #2d3748; font-size: 15px; }
+        .paper-date { color: #718096; font-size: 12px; margin-top: 5px; display: block; }
+
+        /* --- ACTION BUTTONS --- */
+        .btn-download {
+            background-color: #4299e1;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-download:hover { background-color: #3182ce; }
+
+        .no-file { color: #cbd5e0; font-style: italic; font-size: 13px; }
+
+    </style>
+    <script>
+        function toggleDetails(id, btnId) {
+            var content = document.getElementById(id);
+            var btn = document.getElementById(btnId);
+            
+            if (content.style.display === "block") {
+                content.style.display = "none";
+                btn.style.transform = "rotate(0deg)";
+            } else {
+                content.style.display = "block";
+                btn.style.transform = "rotate(180deg)";
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>HOD Portal</h2>
+            <span>Administration</span>
+        </div>
+        <div class="menu">
+            <a href="#" class="menu-item active">
+                <span class="menu-icon">📊</span> Dashboard Overview
+            </a>
+            <div style="flex-grow:1"></div> <a href="{% url 'logout' %}" class="menu-item" style="color: #fc8181; border-left-color: transparent;">
+                <span class="menu-icon">🚪</span> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="profile-card">
+            <div class="profile-info">
+                <h1>{{ hod_name }}</h1>
+                <p>
+                    <span class="role-badge">Head of Department</span>
+                    <span>• {{ hod_desig|default:"Professor" }}</span>
+                </p>
+            </div>
+            <div class="dept-box">
+                <div class="dept-label">DEPARTMENT</div>
+                <div class="dept-name">{{ department }}</div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h3>Department Faculty Members</h3>
+            <span class="staff-count">{{ faculty_list|length }} Staff</span>
+        </div>
+
+        {% for faculty in faculty_list %}
+        <div class="faculty-card">
+            <div class="f-header" onclick="toggleDetails('details-{{ faculty.id }}', 'btn-{{ faculty.id }}')">
+                <div class="f-info-group">
+                    <div class="f-avatar">{{ faculty.name|slice:":1" }}</div>
+                    <div class="f-info">
+                        <h3>{{ faculty.name }}</h3>
+                        <span>{{ faculty.designation }} (ID: {{ faculty.id }})</span>
+                    </div>
+                </div>
+                
+                <div class="f-stats">
+                    <span class="paper-badge">{{ faculty.paper_count }} Papers</span>
+                    <button id="btn-{{ faculty.id }}" class="btn-toggle">▼</button>
+                </div>
+            </div>
+
+            <div id="details-{{ faculty.id }}" class="f-details">
+                <p style="margin-bottom: 15px; color: #718096; font-size: 14px;">
+                    <strong>📞 Contact:</strong> {{ faculty.mobile }}
+                </p>
+                
+                {% if faculty.papers %}
+                    {% for paper in faculty.papers %}
+                    <div class="paper-item">
+                        <div class="paper-info">
+                            <strong>{{ paper.code }} — {{ paper.title }}</strong>
+                            <span class="paper-date">Created on: {{ paper.date|date:"d M, Y" }}</span>
+                        </div>
+
+                        {% if paper.data %}
+                            {% if paper.is_file %}
+                                <a href="{{ paper.file_url }}" class="btn-download" download>
+                                    📄 Download File
+                                </a>
+                            {% else %}
+                                <a href="/view-paper/{{ paper.id }}/?role=hod" target="_blank" class="btn-download">
+                                    🖨️ View / Print
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <span class="no-file">No Content Available</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="text-align:center; padding: 20px; color:#a0aec0; border: 2px dashed #e2e8f0; border-radius: 8px;">
+                        No papers published by this faculty member yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>

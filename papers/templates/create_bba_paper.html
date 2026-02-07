@@ -1,0 +1,698 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAAC Course & QP Generator</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <style>
+        /* --- PRO BACK BUTTON STYLE --- */
+.modern-back-btn {
+    position: fixed;
+    top: 80px;             /* Positioned below the font controls */
+    right: 20px;           /* Aligned to the right */
+    background: linear-gradient(135deg, #2c3e50, #4ca1af); /* Professional Gradient */
+    color: white !important; /* Force text white */
+    padding: 12px 25px;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none; /* Removes the ugly underline */
+    border-radius: 30px;   /* Makes it pill-shaped */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); /* nice shadow drop */
+    z-index: 10000;        /* Stays on top of everything */
+    display: flex;
+    align-items: center;
+    gap: 8px;              /* Space between icon and text */
+    transition: all 0.3s ease;
+    border: 2px solid white; /* White border to pop against page */
+}
+
+/* Hover Effect */
+.modern-back-btn:hover {
+    transform: translateY(-3px); /* Moves up slightly */
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(135deg, #1a252f, #3b8d99);
+}
+
+/* Hide when printing */
+@media print {
+    .modern-back-btn { display: none !important; }
+}
+    </style>
+
+
+ 
+</head>
+<body>
+<a href="{% url 'landing' %}" class="modern-back-btn">
+        <span>🏠</span> Back to Dashboard
+    </a>
+<form method="POST" action="{% if editing_mode %}{% url 'edit_bba_paper' paper_id %}{% else %}{% url 'generate_bba_paper' %}{% endif %}">
+
+    <div class="a4-page">
+        <div class="header">
+            <div class="logo-box">
+                <div class="logo-placeholder">LOGO</div> 
+            </div>
+            <div class="header-text">
+                <h1>PARVATHANENI BRAHMAYYA</h1>
+                <h1>SIDDHARTHA COLLEGE OF ARTS & SCIENCE</h1>
+                <p class="italic">Autonomous</p>
+                <p>Siddhartha Nagar, Vijayawada-520010</p>
+                <p class="italic">Re-accredited at 'A+' by the NAAC</p>
+            </div>
+        </div>
+
+        <table class="course-table">
+            <tr>
+                <td class="label">Course Code</td>
+                <td colspan="2"><input type="text" name="course_code" value="{{ data.course_code|default:'' }}" placeholder="e.g. 23AIMAL351"></td>
+                <td class="label" colspan="2">Title of the Course</td>
+                <td colspan="3"><input type="text" name="course_title" value="{{ data.course_title|default:'' }}" placeholder="e.g. Natural Language Processing"></td>
+            </tr>
+            <tr>
+                <td class="label">Offered to:</td>
+                <td colspan="7"><input type="text" name="offered_to" value="{{ data.offered_to|default:'' }}" placeholder="e.g. BSc Hon Artificial Intelligence"></td>
+            </tr>
+            <tr class="center-text">
+                <td class="label-bold">L</td>
+                <td><input type="number" name="L" value="{{ data.L|default:'' }}" placeholder="4"></td>
+                <td class="label-bold">T</td>
+                <td><input type="number" name="T" value="{{ data.T|default:'' }}" placeholder="0"></td>
+                <td class="label-bold">P</td>
+                <td><input type="number" name="P" value="{{ data.P|default:'' }}" placeholder="0"></td>
+                <td class="label-bold">C</td>
+                <td><input type="number" name="C" value="{{ data.C|default:'' }}" placeholder="4"></td>
+            </tr>
+            <tr>
+                <td class="label">Year of Introduction:</td>
+                <td colspan="3"><input type="text" name="year_intro" value="{{ data.year_intro|default:'' }}" placeholder="2024-25"></td>
+                <td class="label" colspan="2">Semester:</td>
+                <td colspan="2"><input type="number" name="semester" value="{{ data.semester|default:'' }}" placeholder="5"></td>
+            </tr>
+            <tr>
+                <td class="label">Course Category:</td>
+                <td colspan="2"><input type="text" name="category" value="{{ data.category|default:'' }}" placeholder="Major"></td>
+                <td class="label" colspan="2">Relates to:</td>
+                <td colspan="3"><input type="text" name="relates_to" value="{{ data.relates_to|default:'' }}" placeholder="Global"></td>
+            </tr>
+            <tr>
+                <td class="label">Year of Revision:</td>
+                <td colspan="2"><input type="text" name="revision_year" value="{{ data.revision_year|default:'' }}" placeholder="-"></td>
+                <td class="label" colspan="2">Percentage:</td>
+                <td colspan="3"><input type="text" name="percentage" value="{{ data.percentage|default:'' }}" placeholder="-"></td>
+            </tr>
+            <tr>
+                <td class="label">Type of Course:</td>
+                <td colspan="7"><input type="text" name="course_type" value="{{ data.course_type|default:'' }}" placeholder="SKILL DEVELOPMENT"></td>
+            </tr>
+            <tr>
+                <td class="label">Crosscutting Issues:</td>
+                <td colspan="7"><input type="text" name="crosscutting" value="{{ data.crosscutting|default:'' }}" placeholder=""></td>
+            </tr>
+            <tr>
+                <td class="label">Pre-requisites:</td>
+                <td colspan="7"><input type="text" name="prerequisites" value="{{ data.prerequisites|default:'' }}" placeholder="AI, Computer Language"></td>
+            </tr>
+        </table>
+
+        <div class="section">
+            <h3>Course Description:</h3>
+            <textarea name="course_description" rows="4" ...>{{ data.course_description|default:'' }}</textarea>
+        </div>
+
+        <div class="section">
+            <h3>Course Aims and Objectives:</h3>
+            <table class="objectives-table">
+                <thead><tr><th style="width: 10%;">S.NO</th><th>COURSE OBJECTIVES</th></tr></thead>
+                <tbody>
+    <tr>
+        <td class="center">1</td>
+        <td><input type="text" name="obj_1" value="{{ data.obj_1|default:'' }}" placeholder="Objective 1..."></td>
+    </tr>
+    <tr>
+        <td class="center">2</td>
+        <td><input type="text" name="obj_2" value="{{ data.obj_2|default:'' }}" placeholder="Objective 2..."></td>
+    </tr>
+    <tr>
+        <td class="center">3</td>
+        <td><input type="text" name="obj_3" value="{{ data.obj_3|default:'' }}" placeholder="Objective 3..."></td>
+    </tr>
+    <tr>
+        <td class="center">4</td>
+        <td><input type="text" name="obj_4" value="{{ data.obj_4|default:'' }}" placeholder="Objective 4..."></td>
+    </tr>
+    <tr>
+        <td class="center">5</td>
+        <td><input type="text" name="obj_5" value="{{ data.obj_5|default:'' }}" placeholder="Objective 5..."></td>
+    </tr>
+</tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="a4-page">
+        <h3 class="paper-heading">Course Outcomes</h3>
+        <p class="paper-text">At the end of the course, the student will be able to...</p>
+        <table class="paper-table">
+            <thead>
+                <tr>
+                    <th style="width: 8%;">CO NO</th><th style="width: 52%;">COURSE OUTCOME</th><th style="width: 8%;">BTL</th><th style="width: 16%;">PO</th><th style="width: 16%;">PSO</th>
+                </tr>
+            </thead>
+            <tbody>
+    <tr>
+        <td class="center bold">CO1</td>
+        <td><textarea name="co1_desc" rows="2">{{ data.co1_desc|default:'' }}</textarea></td>
+        <td class="center"><input type="text" name="co1_btl" value="{{ data.co1_btl|default:'' }}"></td>
+        <td class="center"><input type="text" name="co1_po" value="{{ data.co1_po|default:'' }}"></td>
+        <td class="center"><input type="text" name="co1_pso" value="{{ data.co1_pso|default:'' }}"></td>
+    </tr>
+    <tr>
+        <td class="center bold">CO2</td>
+        <td><textarea name="co2_desc" rows="2">{{ data.co2_desc|default:'' }}</textarea></td>
+        <td class="center"><input type="text" name="co2_btl" value="{{ data.co2_btl|default:'' }}"></td>
+        <td class="center"><input type="text" name="co2_po" value="{{ data.co2_po|default:'' }}"></td>
+        <td class="center"><input type="text" name="co2_pso" value="{{ data.co2_pso|default:'' }}"></td>
+    </tr>
+    <tr>
+        <td class="center bold">CO3</td>
+        <td><textarea name="co3_desc" rows="2">{{ data.co3_desc|default:'' }}</textarea></td>
+        <td class="center"><input type="text" name="co3_btl" value="{{ data.co3_btl|default:'' }}"></td>
+        <td class="center"><input type="text" name="co3_po" value="{{ data.co3_po|default:'' }}"></td>
+        <td class="center"><input type="text" name="co3_pso" value="{{ data.co3_pso|default:'' }}"></td>
+    </tr>
+    <tr>
+        <td class="center bold">CO4</td>
+        <td><textarea name="co4_desc" rows="2">{{ data.co4_desc|default:'' }}</textarea></td>
+        <td class="center"><input type="text" name="co4_btl" value="{{ data.co4_btl|default:'' }}"></td>
+        <td class="center"><input type="text" name="co4_po" value="{{ data.co4_po|default:'' }}"></td>
+        <td class="center"><input type="text" name="co4_pso" value="{{ data.co4_pso|default:'' }}"></td>
+    </tr>
+    <tr>
+        <td class="center bold">CO5</td>
+        <td><textarea name="co5_desc" rows="2">{{ data.co5_desc|default:'' }}</textarea></td>
+        <td class="center"><input type="text" name="co5_btl" value="{{ data.co5_btl|default:'' }}"></td>
+        <td class="center"><input type="text" name="co5_po" value="{{ data.co5_po|default:'' }}"></td>
+        <td class="center"><input type="text" name="co5_pso" value="{{ data.co5_pso|default:'' }}"></td>
+    </tr>
+</tbody>
+        </table>
+        <p class="footer-note">For BTL: K1: Remember; K2: Understand; K3: Apply; K4: Analyze; K5: Evaluate; K6: Create</p>
+
+        <div class="section" style="margin-top: 30px;">
+            <table class="paper-table">
+                <thead>
+                    <tr><th colspan="10">CO-PO MATRIX</th></tr>
+                    <tr><th>CO NO</th><th>PO1</th><th>PO2</th><th>PO3</th><th>PO4</th><th>PO5</th><th>PO6</th><th>PO7</th><th>PSO1</th><th>PSO2</th></tr>
+                </thead>
+                <tbody>
+    <tr>
+        <td class="center bold">CO1</td>
+        <td><input type="text" name="co1_po1" class="center" value="{{ data.co1_po1|default:'' }}"></td>
+        <td><input type="text" name="co1_po2" class="center" value="{{ data.co1_po2|default:'' }}"></td>
+        <td><input type="text" name="co1_po3" class="center" value="{{ data.co1_po3|default:'' }}"></td>
+        <td><input type="text" name="co1_po4" class="center" value="{{ data.co1_po4|default:'' }}"></td>
+        <td><input type="text" name="co1_po5" class="center" value="{{ data.co1_po5|default:'' }}"></td>
+        <td><input type="text" name="co1_po6" class="center" value="{{ data.co1_po6|default:'' }}"></td>
+        <td><input type="text" name="co1_po7" class="center" value="{{ data.co1_po7|default:'' }}"></td>
+        <td><input type="text" name="co1_pso1" class="center" value="{{ data.co1_pso1|default:'' }}"></td>
+        <td><input type="text" name="co1_pso2" class="center" value="{{ data.co1_pso2|default:'' }}"></td>
+    </tr>
+    <tr>
+        <td class="center bold">CO2</td>
+        <td><input type="text" name="co2_po1" class="center" value="{{ data.co2_po1|default:'' }}"></td>
+        <td><input type="text" name="co2_po2" class="center" value="{{ data.co2_po2|default:'' }}"></td>
+        <td><input type="text" name="co2_po3" class="center" value="{{ data.co2_po3|default:'' }}"></td>
+        <td><input type="text" name="co2_po4" class="center" value="{{ data.co2_po4|default:'' }}"></td>
+        <td><input type="text" name="co2_po5" class="center" value="{{ data.co2_po5|default:'' }}"></td>
+        <td><input type="text" name="co2_po6" class="center" value="{{ data.co2_po6|default:'' }}"></td>
+        <td><input type="text" name="co2_po7" class="center" value="{{ data.co2_po7|default:'' }}"></td>
+        <td><input type="text" name="co2_pso1" class="center" value="{{ data.co2_pso1|default:'' }}"></td>
+        <td><input type="text" name="co2_pso2" class="center" value="{{ data.co2_pso2|default:'' }}"></td>
+    </tr>
+    <tr>
+        <td class="center bold">CO3</td>
+        <td><input type="text" name="co3_po1" class="center" value="{{ data.co3_po1|default:'' }}"></td>
+        <td><input type="text" name="co3_po2" class="center" value="{{ data.co3_po2|default:'' }}"></td>
+        <td><input type="text" name="co3_po3" class="center" value="{{ data.co3_po3|default:'' }}"></td>
+        <td><input type="text" name="co3_po4" class="center" value="{{ data.co3_po4|default:'' }}"></td>
+        <td><input type="text" name="co3_po5" class="center" value="{{ data.co3_po5|default:'' }}"></td>
+        <td><input type="text" name="co3_po6" class="center" value="{{ data.co3_po6|default:'' }}"></td>
+        <td><input type="text" name="co3_po7" class="center" value="{{ data.co3_po7|default:'' }}"></td>
+        <td><input type="text" name="co3_pso1" class="center" value="{{ data.co3_pso1|default:'' }}"></td>
+        <td><input type="text" name="co3_pso2" class="center" value="{{ data.co3_pso2|default:'' }}"></td>
+    </tr>
+    <tr>
+        <td class="center bold">CO4</td>
+        <td><input type="text" name="co4_po1" class="center" value="{{ data.co4_po1|default:'' }}"></td>
+        <td><input type="text" name="co4_po2" class="center" value="{{ data.co4_po2|default:'' }}"></td>
+        <td><input type="text" name="co4_po3" class="center" value="{{ data.co4_po3|default:'' }}"></td>
+        <td><input type="text" name="co4_po4" class="center" value="{{ data.co4_po4|default:'' }}"></td>
+        <td><input type="text" name="co4_po5" class="center" value="{{ data.co4_po5|default:'' }}"></td>
+        <td><input type="text" name="co4_po6" class="center" value="{{ data.co4_po6|default:'' }}"></td>
+        <td><input type="text" name="co4_po7" class="center" value="{{ data.co4_po7|default:'' }}"></td>
+        <td><input type="text" name="co4_pso1" class="center" value="{{ data.co4_pso1|default:'' }}"></td>
+        <td><input type="text" name="co4_pso2" class="center" value="{{ data.co4_pso2|default:'' }}"></td>
+    </tr>
+    <tr>
+        <td class="center bold">CO5</td>
+        <td><input type="text" name="co5_po1" class="center" value="{{ data.co5_po1|default:'' }}"></td>
+        <td><input type="text" name="co5_po2" class="center" value="{{ data.co5_po2|default:'' }}"></td>
+        <td><input type="text" name="co5_po3" class="center" value="{{ data.co5_po3|default:'' }}"></td>
+        <td><input type="text" name="co5_po4" class="center" value="{{ data.co5_po4|default:'' }}"></td>
+        <td><input type="text" name="co5_po5" class="center" value="{{ data.co5_po5|default:'' }}"></td>
+        <td><input type="text" name="co5_po6" class="center" value="{{ data.co5_po6|default:'' }}"></td>
+        <td><input type="text" name="co5_po7" class="center" value="{{ data.co5_po7|default:'' }}"></td>
+        <td><input type="text" name="co5_pso1" class="center" value="{{ data.co5_pso1|default:'' }}"></td>
+        <td><input type="text" name="co5_pso2" class="center" value="{{ data.co5_pso2|default:'' }}"></td>
+    </tr>
+</tbody>
+            </table>
+            <p class="footer-note">Use codes 3,2,1 for High, Moderate, Low correlation.</p>
+        </div>
+    </div>
+
+    <div class="a4-page">
+        <h3 class="paper-heading" style="text-decoration: underline;">Course Structure:</h3>
+        
+        <div class="unit-section">
+    <div class="unit-header">
+        <div class="unit-title-group">
+            <span class="bold">Unit 1:</span>
+            <input type="text" name="unit1_title" class="bold" style="margin-left: 8px;" value="{{ data.unit1_title|default:'' }}" placeholder="Unit Title">
+        </div>
+        <div class="unit-hours-group">
+            (<input type="text" name="unit1_hours" class="center" style="width: 25px; display: inline-block;" value="{{ data.unit1_hours|default:'' }}" placeholder="12">hours)
+        </div>
+    </div>
+    <textarea name="unit1_content" rows="4" placeholder="Topics...">{{ data.unit1_content|default:'' }}</textarea>
+    <div class="sub-section">
+        <p class="bold">Examples/Applications:</p>
+        <textarea name="unit1_examples" rows="2">{{ data.unit1_examples|default:'' }}</textarea>
+    </div>
+    <div class="sub-section">
+        <p class="bold">Exercises/Projects:</p>
+        <textarea name="unit1_exercises" rows="2">{{ data.unit1_exercises|default:'' }}</textarea>
+    </div>
+    <div class="sub-section">
+        <p class="bold">Specific Resources:</p>
+        <textarea name="unit1_resources" rows="1" style="color: blue; text-decoration: underline;">{{ data.unit1_resources|default:'' }}</textarea>
+    </div>
+</div>
+
+<div class="unit-section">
+    <div class="unit-header">
+        <div class="unit-title-group">
+            <span class="bold">Unit 2:</span>
+            <input type="text" name="unit2_title" class="bold" style="margin-left: 8px;" value="{{ data.unit2_title|default:'' }}" placeholder="Unit Title">
+        </div>
+        <div class="unit-hours-group">
+            (<input type="text" name="unit2_hours" class="center" style="width: 25px; display: inline-block;" value="{{ data.unit2_hours|default:'' }}" placeholder="12">hours)
+        </div>
+    </div>
+    <textarea name="unit2_content" rows="4" placeholder="Topics...">{{ data.unit2_content|default:'' }}</textarea>
+    <div class="sub-section">
+        <p class="bold">Examples/Applications:</p>
+        <textarea name="unit2_examples" rows="2">{{ data.unit2_examples|default:'' }}</textarea>
+    </div>
+    <div class="sub-section">
+        <p class="bold">Exercises/Projects:</p>
+        <textarea name="unit2_exercises" rows="2">{{ data.unit2_exercises|default:'' }}</textarea>
+    </div>
+    <div class="sub-section">
+        <p class="bold">Specific Resources:</p>
+        <textarea name="unit2_resources" rows="1" style="color: blue; text-decoration: underline;">{{ data.unit2_resources|default:'' }}</textarea>
+    </div>
+</div>
+
+    <!-- <div class="a4-page"> -->
+    
+    <div class="unit-section">
+        <div class="unit-header">
+            <div class="unit-title-group">
+                <span class="bold">Unit 3:</span>
+                <input type="text" name="unit3_title" class="bold" style="margin-left: 8px;" value="{{ data.unit3_title|default:'' }}" placeholder="Unit Title">
+            </div>
+            <div class="unit-hours-group">
+                (<input type="text" name="unit3_hours" class="center" style="width: 25px; display: inline-block;" value="{{ data.unit3_hours|default:'' }}" placeholder="12">hours)
+            </div>
+        </div>
+        <textarea name="unit3_content" rows="4" placeholder="Topics...">{{ data.unit3_content|default:'' }}</textarea>
+        <div class="sub-section">
+            <p class="bold">Examples/Applications:</p>
+            <textarea name="unit3_examples" rows="2">{{ data.unit3_examples|default:'' }}</textarea>
+        </div>
+        <div class="sub-section">
+            <p class="bold">Exercises/Projects:</p>
+            <textarea name="unit3_exercises" rows="2">{{ data.unit3_exercises|default:'' }}</textarea>
+        </div>
+        <div class="sub-section">
+            <p class="bold">Specific Resources:</p>
+            <textarea name="unit3_resources" rows="1" style="color: blue; text-decoration: underline;">{{ data.unit3_resources|default:'' }}</textarea>
+        </div>
+    </div>
+
+    <div class="unit-section">
+        <div class="unit-header">
+            <div class="unit-title-group">
+                <span class="bold">Unit 4:</span>
+                <input type="text" name="unit4_title" class="bold" style="margin-left: 8px;" value="{{ data.unit4_title|default:'' }}" placeholder="Unit Title">
+            </div>
+            <div class="unit-hours-group">
+                (<input type="text" name="unit4_hours" class="center" style="width: 25px; display: inline-block;" value="{{ data.unit4_hours|default:'' }}" placeholder="12">hours)
+            </div>
+        </div>
+        <textarea name="unit4_content" rows="4" placeholder="Topics...">{{ data.unit4_content|default:'' }}</textarea>
+        <div class="sub-section">
+            <p class="bold">Examples/Applications:</p>
+            <textarea name="unit4_examples" rows="2">{{ data.unit4_examples|default:'' }}</textarea>
+        </div>
+        <div class="sub-section">
+            <p class="bold">Exercises/Projects:</p>
+            <textarea name="unit4_exercises" rows="2">{{ data.unit4_exercises|default:'' }}</textarea>
+        </div>
+        <div class="sub-section">
+            <p class="bold">Specific Resources:</p>
+            <textarea name="unit4_resources" rows="1" style="color: blue; text-decoration: underline;">{{ data.unit4_resources|default:'' }}</textarea>
+        </div>
+    </div>
+
+    <div class="unit-section">
+        <div class="unit-header">
+            <div class="unit-title-group">
+                <span class="bold">Unit 5:</span>
+                <input type="text" name="unit5_title" class="bold" style="margin-left: 8px;" value="{{ data.unit5_title|default:'' }}" placeholder="Unit Title">
+            </div>
+            <div class="unit-hours-group">
+                (<input type="text" name="unit5_hours" class="center" style="width: 25px; display: inline-block;" value="{{ data.unit5_hours|default:'' }}" placeholder="12">hours)
+            </div>
+        </div>
+        <textarea name="unit5_content" rows="4" placeholder="Topics...">{{ data.unit5_content|default:'' }}</textarea>
+        <div class="sub-section">
+            <p class="bold">Examples/Applications:</p>
+            <textarea name="unit5_examples" rows="2">{{ data.unit5_examples|default:'' }}</textarea>
+        </div>
+        <div class="sub-section">
+            <p class="bold">Exercises/Projects:</p>
+            <textarea name="unit5_exercises" rows="2">{{ data.unit5_exercises|default:'' }}</textarea>
+        </div>
+        <div class="sub-section">
+            <p class="bold">Specific Resources:</p>
+            <textarea name="unit5_resources" rows="1" style="color: blue; text-decoration: underline;">{{ data.unit5_resources|default:'' }}</textarea>
+        </div>
+    </div>
+
+    <div class="books-section" style="margin-top: 20px;">
+        <p class="bold">Text Books:</p>
+        <textarea name="text_books" rows="3">{{ data.text_books|default:'' }}</textarea>
+        <p class="bold" style="margin-top: 10px;">Reference:</p>
+        <textarea name="references" rows="3">{{ data.references|default:'' }}</textarea>
+    </div>
+
+<!-- <div class="a4-page" style="margin-top: 20px;"> -->
+        <h3 class="paper-heading" style="text-decoration: underline;">PRACTICAL SYLLABUS (LAB)</h3>
+        
+        <div class="section">
+            <label class="bold">Lab Course Code & Title:</label>
+            <input type="text" name="lab_course_title" value="{{ data.lab_course_title|default:'' }}" placeholder="e.g. 25STMAP111: Descriptive Statistics Lab" style="width: 100%; font-weight: bold; margin-bottom: 15px;">
+            
+            <p class="bold">List of Practicals:</p>
+            <table class="objectives-table">
+                <tbody>
+                    <tr><td class="center" style="width:50px;">1.</td><td><input type="text" name="prac_1" value="{{ data.prac_1|default:'' }}"></td></tr>
+                    <tr><td class="center">2.</td><td><input type="text" name="prac_2" value="{{ data.prac_2|default:'' }}"></td></tr>
+                    <tr><td class="center">3.</td><td><input type="text" name="prac_3" value="{{ data.prac_3|default:'' }}"></td></tr>
+                    <tr><td class="center">4.</td><td><input type="text" name="prac_4" value="{{ data.prac_4|default:'' }}"></td></tr>
+                    <tr><td class="center">5.</td><td><input type="text" name="prac_5" value="{{ data.prac_5|default:'' }}"></td></tr>
+                    <tr><td class="center">6.</td><td><input type="text" name="prac_6" value="{{ data.prac_6|default:'' }}"></td></tr>
+                    <tr><td class="center">7.</td><td><input type="text" name="prac_7" value="{{ data.prac_7|default:'' }}"></td></tr>
+                    <tr><td class="center">8.</td><td><input type="text" name="prac_8" value="{{ data.prac_8|default:'' }}"></td></tr>
+                    <tr><td class="center">9.</td><td><input type="text" name="prac_9" value="{{ data.prac_9|default:'' }}"></td></tr>
+                    <tr><td class="center">10.</td><td><input type="text" name="prac_10" value="{{ data.prac_10|default:'' }}"></td></tr>
+                </tbody>
+            </table>
+        </div>
+    <!-- </div> -->
+    <!-- <div class="a4-page"> -->
+        <div class="qp-header-layout">
+            <div class="logo-section"><div class="logo-box-dashed"><span>LOGO</span></div></div>
+            <div class="text-section">
+                <h1 class="main-heading">PARVATHANENI BRAHMAYYA</h1>
+                <h1 class="main-heading">SIDDHARTHA COLLEGE OF ARTS & SCIENCE</h1>
+                <p class="sub-heading italic">Autonomous</p>
+                <p class="sub-heading">Siddhartha Nagar, Vijayawada–520010</p>
+                <p class="sub-heading italic">Re-accredited at 'A+' by the NAAC</p>
+            </div>
+            <div class="spacer-section"></div>
+        </div>
+
+        <h3 class="red-title">SEMESTER -END QUESTION PAPER STRUCTURE</h3>
+
+        <table class="double-border-table">
+    <tr>
+        <td class="lbl">Course Code & Title:</td>
+        <td class="inp"><input type="text" name="qp_course_title" value="{{ data.qp_course_title|default:'' }}"></td>
+    </tr>
+    <tr>
+        <td class="lbl">Offered to:</td>
+        <td class="inp"><input type="text" name="qp_offered_to" value="{{ data.qp_offered_to|default:'' }}"></td>
+    </tr>
+    <tr>
+        <td class="lbl">Category:</td>
+        <td class="inp flex-center">
+            <span class="bold">SEMESTER:</span>
+            <input type="text" name="qp_semester" class="center" style="width: 50px;" value="{{ data.qp_semester|default:'' }}">
+        </td>
+    </tr>
+    <tr>
+        <td class="lbl">Max. Marks</td>
+        <td class="inp"><input type="text" name="qp_max_marks" value="{{ data.qp_max_marks|default:'' }}"></td>
+    </tr>
+    <tr>
+        <td class="lbl">Max. Time</td>
+        <td class="inp"><input type="text" name="qp_max_time" value="{{ data.qp_max_time|default:'' }}"></td>
+    </tr>
+</table>
+
+        <div class="section-header">
+            <h4>Section A: Short Answer Questions (20 Marks)</h4>
+            <p>Answer All questions. Each question carries 4 Marks.</p>
+        </div>
+
+    <div class="q-row">
+        <span class="q-num">Q1 (a)</span>
+        <textarea name="q1a" class="q-field" rows="1">{{ data.q1a|default:'' }}</textarea>
+        <input name="q1a_btl" type="text" class="btl-field" value="{{ data.q1a_btl|default:'' }}" placeholder="( )">
+    </div>
+    <div class="or-txt">OR</div>
+    <div class="q-row">
+        <span class="q-num">(b)</span>
+        <textarea name="q1b" class="q-field" rows="1">{{ data.q1b|default:'' }}</textarea>
+        <input name="q1b_btl" type="text" class="btl-field" value="{{ data.q1b_btl|default:'' }}" placeholder="( )">
+    </div>
+<!-- </div> -->
+
+<div class="question-block">
+    <div class="q-row">
+        <span class="q-num">Q2 (a)</span>
+        <textarea name="q2a" class="q-field" rows="1">{{ data.q2a|default:'' }}</textarea>
+        <input name="q2a_btl" type="text" class="btl-field" value="{{ data.q2a_btl|default:'' }}" placeholder="( )">
+    </div>
+    <div class="or-txt">OR</div>
+    <div class="q-row">
+        <span class="q-num">(b)</span>
+        <textarea name="q2b" class="q-field" rows="1">{{ data.q2b|default:'' }}</textarea>
+        <input name="q2b_btl" type="text" class="btl-field" value="{{ data.q2b_btl|default:'' }}" placeholder="( )">
+    </div>
+</div>
+
+<div class="question-block">
+    <div class="q-row">
+        <span class="q-num">Q3 (a)</span>
+        <textarea name="q3a" class="q-field" rows="1">{{ data.q3a|default:'' }}</textarea>
+        <input name="q3a_btl" type="text" class="btl-field" value="{{ data.q3a_btl|default:'' }}" placeholder="( )">
+    </div>
+    <div class="or-txt">OR</div>
+    <div class="q-row">
+        <span class="q-num">(b)</span>
+        <textarea name="q3b" class="q-field" rows="1">{{ data.q3b|default:'' }}</textarea>
+        <input name="q3b_btl" type="text" class="btl-field" value="{{ data.q3b_btl|default:'' }}" placeholder="( )">
+    </div>
+</div>
+
+<div class="question-block">
+    <div class="q-row">
+        <span class="q-num">Q4 (a)</span>
+        <textarea name="q4a" class="q-field" rows="1">{{ data.q4a|default:'' }}</textarea>
+        <input name="q4a_btl" type="text" class="btl-field" value="{{ data.q4a_btl|default:'' }}" placeholder="( )">
+    </div>
+    <div class="or-txt">OR</div>
+    <div class="q-row">
+        <span class="q-num">(b)</span>
+        <textarea name="q4b" class="q-field" rows="1">{{ data.q4b|default:'' }}</textarea>
+        <input name="q4b_btl" type="text" class="btl-field" value="{{ data.q4b_btl|default:'' }}" placeholder="( )">
+    </div>
+</div>
+
+<div class="question-block">
+    <div class="q-row">
+        <span class="q-num">Q5 (a)</span>
+        <textarea name="q5a" class="q-field" rows="1">{{ data.q5a|default:'' }}</textarea>
+        <input name="q5a_btl" type="text" class="btl-field" value="{{ data.q5a_btl|default:'' }}" placeholder="( )">
+    </div>
+    <div class="or-txt">OR</div>
+    <div class="q-row">
+        <span class="q-num">(b)</span>
+        <textarea name="q5b" class="q-field" rows="1">{{ data.q5b|default:'' }}</textarea>
+        <input name="q5b_btl" type="text" class="btl-field" value="{{ data.q5b_btl|default:'' }}" placeholder="( )">
+    </div>
+
+    </div>
+
+    <!-- <div class="a4-page"> -->
+        <div class="section-header" style="margin-top: 0;">
+            <h4>Section B: Long Answer Questions (50 Marks)</h4>
+            <p>Answer all questions. Each question carries 10 Marks.</p>
+        </div>
+
+        <div class="question-block">
+    <div class="q-row">
+        <span class="q-num">Q6 (a)</span>
+        <textarea name="q6a" class="q-field" rows="1">{{ data.q6a|default:'' }}</textarea>
+        <input name="q6a_btl" type="text" class="btl-field" value="{{ data.q6a_btl|default:'' }}" placeholder="( )">
+    </div>
+    <div class="or-txt">OR</div>
+    <div class="q-row">
+        <span class="q-num">(b)</span>
+        <textarea name="q6b" class="q-field" rows="1">{{ data.q6b|default:'' }}</textarea>
+        <input name="q6b_btl" type="text" class="btl-field" value="{{ data.q6b_btl|default:'' }}" placeholder="( )">
+    </div>
+</div>
+
+<div class="question-block">
+    <div class="q-row">
+        <span class="q-num">Q7 (a)</span>
+        <textarea name="q7a" class="q-field" rows="1">{{ data.q7a|default:'' }}</textarea>
+        <input name="q7a_btl" type="text" class="btl-field" value="{{ data.q7a_btl|default:'' }}" placeholder="( )">
+    </div>
+    <div class="or-txt">OR</div>
+    <div class="q-row">
+        <span class="q-num">(b)</span>
+        <textarea name="q7b" class="q-field" rows="1">{{ data.q7b|default:'' }}</textarea>
+        <input name="q7b_btl" type="text" class="btl-field" value="{{ data.q7b_btl|default:'' }}" placeholder="( )">
+    </div>
+</div>
+
+<div class="question-block">
+    <div class="q-row">
+        <span class="q-num">Q8 (a)</span>
+        <textarea name="q8a" class="q-field" rows="1">{{ data.q8a|default:'' }}</textarea>
+        <input name="q8a_btl" type="text" class="btl-field" value="{{ data.q8a_btl|default:'' }}" placeholder="( )">
+    </div>
+    <div class="or-txt">OR</div>
+    <div class="q-row">
+        <span class="q-num">(b)</span>
+        <textarea name="q8b" class="q-field" rows="1">{{ data.q8b|default:'' }}</textarea>
+        <input name="q8b_btl" type="text" class="btl-field" value="{{ data.q8b_btl|default:'' }}" placeholder="( )">
+    </div>
+</div>
+
+<div class="question-block">
+    <div class="q-row">
+        <span class="q-num">Q9 (a)</span>
+        <textarea name="q9a" class="q-field" rows="1">{{ data.q9a|default:'' }}</textarea>
+        <input name="q9a_btl" type="text" class="btl-field" value="{{ data.q9a_btl|default:'' }}" placeholder="( )">
+    </div>
+    <div class="or-txt">OR</div>
+    <div class="q-row">
+        <span class="q-num">(b)</span>
+        <textarea name="q9b" class="q-field" rows="1">{{ data.q9b|default:'' }}</textarea>
+        <input name="q9b_btl" type="text" class="btl-field" value="{{ data.q9b_btl|default:'' }}" placeholder="( )">
+    </div>
+</div>
+
+<div class="question-block">
+    <div class="q-row">
+        <span class="q-num">Q10 (a)</span>
+        <textarea name="q10a" class="q-field" rows="1">{{ data.q10a|default:'' }}</textarea>
+        <input name="q10a_btl" type="text" class="btl-field" value="{{ data.q10a_btl|default:'' }}" placeholder="( )">
+    </div>
+    <div class="or-txt">OR</div>
+    <div class="q-row">
+        <span class="q-num">(b)</span>
+        <textarea name="q10b" class="q-field" rows="1">{{ data.q10b|default:'' }}</textarea>
+        <input name="q10b_btl" type="text" class="btl-field" value="{{ data.q10b_btl|default:'' }}" placeholder="( )">
+    </div>
+</div>
+
+<div class="question-block">
+    <div class="q-row">
+        <span class="q-num">Q11</span> 
+        
+        <textarea name="q11a" class="q-field" rows="1">{{ data.q11a|default:'' }}</textarea>
+        <input name="q11a_btl" type="text" class="btl-field" value="{{ data.q11a_btl|default:'' }}" placeholder="( )">
+    </div>
+</div>
+    
+</div>
+    <!-- </div> -->
+    <div class="font-controls">
+    <span style="font-size: 12px; font-weight: bold;">FONT SIZE:</span>
+    <button type="button" class="font-btn" onclick="adjustFont(-1)">-</button>
+    <span id="current-size" style="font-weight: bold;">11pt</span>
+    <button type="button" class="font-btn" onclick="adjustFont(1)">+</button>
+</div>
+
+{% csrf_token %}
+    
+    <div class="button-area">
+        <button type="submit">Save and Generate PDF</button>
+    </div>
+
+</form>
+
+<script>
+    // FONT ADJUSTMENT LOGIC
+    let currentFontSize = 11; 
+    let focusedElement = null; // Keeps track of which box you clicked
+
+    // 1. Track which box is focused
+    document.addEventListener('focusin', function(e) {
+        if(e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+            focusedElement = e.target;
+        }
+    });
+
+    // 2. Clear focus if you click on the empty paper (optional)
+    document.addEventListener('click', function(e) {
+        if(!e.target.closest('input') && !e.target.closest('textarea') && !e.target.closest('.font-controls')) {
+            focusedElement = null;
+        }
+    });
+
+    // 3. The Function to Change Size
+    function adjustFont(amount) {
+        // IF a specific box is selected, change ONLY that box
+        if (focusedElement) {
+            let current = window.getComputedStyle(focusedElement).fontSize;
+            // Convert px to number and add amount
+            let newSize = parseFloat(current) + amount; 
+            focusedElement.style.fontSize = newSize + "px";
+        } 
+        // ELSE, change the WHOLE DOCUMENT
+        else {
+            currentFontSize += amount;
+            // Update the CSS variable
+            document.documentElement.style.setProperty('--base-font-size', currentFontSize + "pt");
+            // Update the display text
+            document.getElementById('current-size').innerText = currentFontSize + "pt";
+        }
+    }
+</script>
+<script src="{% static 'script.js' %}"></script>
+</body>
+</html>

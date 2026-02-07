@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload PDF Paper</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .upload-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        h2 {
+            color: #2d3436;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        p {
+            color: #636e72;
+            margin-bottom: 30px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2d3436;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dfe6e9;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box; /* Fixes width issues */
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #6c5ce7;
+            outline: none;
+        }
+
+        /* File Input Styling */
+        .file-drop-area {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 25px;
+            border: 2px dashed #a29bfe;
+            border-radius: 10px;
+            background-color: #f8f9fa;
+            transition: 0.2s;
+            text-align: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+
+        .file-drop-area:hover {
+            background-color: #eef2f3;
+            border-color: #6c5ce7;
+        }
+
+        /* Buttons */
+        .btn-submit {
+            background: linear-gradient(135deg, #0984e3, #6c5ce7);
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4);
+        }
+
+        .btn-back {
+            display: block;
+            margin-top: 20px;
+            color: #636e72;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .btn-back:hover { color: #2d3436; }
+    </style>
+</head>
+<body>
+
+    <div class="upload-card">
+        <div style="font-size: 50px; margin-bottom: 20px;">📂</div>
+        <h2>Upload PDF Paper</h2>
+        <p>Upload your scanned question paper or syllabus document.</p>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Paper Title / Course Name</label>
+                <input type="text" name="title" placeholder="e.g. Artificial Intelligence Mid-1" required>
+            </div>
+
+            <div class="form-group">
+                <label>Select PDF File</label>
+                <div class="file-drop-area">
+                    <input type="file" name="pdf_file" accept=".pdf" required style="cursor: pointer;">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">🚀 Upload Paper</button>
+        </form>
+
+        <a href="{% url 'landing' %}" class="btn-back">← Back to Dashboard</a>
+    </div>
+
+</body>
+</html>

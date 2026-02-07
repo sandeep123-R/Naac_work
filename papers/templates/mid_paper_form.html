@@ -1,0 +1,194 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Internal Paper</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 { text-align: center; color: #333; }
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .form-section h3 { color: #2c3e50; margin-bottom: 15px; }
+        .form-group { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
+        .form-field { flex: 1; min-width: 200px; }
+        .form-field label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; }
+        .form-field input, .form-field select {
+            width: 100%; padding: 10px; border: 1px solid #ddd;
+            border-radius: 4px; box-sizing: border-box;
+        }
+        .question-block {
+            background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 20px;
+        }
+        .question-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .question-row textarea {
+            flex: 1; padding: 10px; border: 1px solid #ddd;
+            border-radius: 4px; resize: vertical; height: 60px;
+        }
+        .k-level { width: 80px; }
+        .or-divider { text-align: center; font-weight: bold; color: #777; margin: 5px 0; }
+        .btn-submit {
+            width: 100%; padding: 15px; background-color: #28a745; color: white;
+            border: none; border-radius: 4px; font-size: 18px; font-weight: bold;
+            cursor: pointer; transition: background-color 0.3s;
+        }
+        .btn-submit:hover { background-color: #218838; }
+        /* --- PRO BACK BUTTON STYLE --- */
+.modern-back-btn {
+    position: fixed;
+    top: 80px;             /* Positioned below the font controls */
+    right: 20px;           /* Aligned to the right */
+    background: linear-gradient(135deg, #2c3e50, #4ca1af); /* Professional Gradient */
+    color: white !important; /* Force text white */
+    padding: 12px 25px;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none; /* Removes the ugly underline */
+    border-radius: 30px;   /* Makes it pill-shaped */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); /* nice shadow drop */
+    z-index: 10000;        /* Stays on top of everything */
+    display: flex;
+    align-items: center;
+    gap: 8px;              /* Space between icon and text */
+    transition: all 0.3s ease;
+    border: 2px solid white; /* White border to pop against page */
+}
+
+/* Hover Effect */
+.modern-back-btn:hover {
+    transform: translateY(-3px); /* Moves up slightly */
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(135deg, #1a252f, #3b8d99);
+}
+
+/* Hide when printing */
+@media print {
+    .modern-back-btn { display: none !important; }
+}
+    </style>
+</head>
+<body>
+    <a href="{% url 'landing' %}" class="modern-back-btn">
+        <span>🏠</span> Back to Dashboard
+    </a>
+    <div class="container">
+        <h2>Create Internal Assessment Paper</h2>
+        <form method="POST" action="{% url 'generate_mid_paper' %}">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h3>Paper Details</h3>
+                
+                <div class="form-group">
+                    <div class="form-field">
+                        <label>Assessment Name (Header)</label>
+                        <input type="text" name="assessment_name" placeholder="e.g. FIRST INTERNAL ASSESSMENT" required>
+                    </div>
+                </div>
+
+
+                <div class="form-group">
+                    <div class="form-field">
+                        <label>Set No</label>
+                        <input type="text" name="set_no" placeholder="e.g., 2" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Course Code & Title</label>
+                        <input type="text" name="course_title" placeholder="e.g., 23AIMAL231 DATA STRUCTURES" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-field">
+                        <label>Offered to</label>
+                        <input type="text" name="offered_to" placeholder="e.g., B. ScHons. (AI)" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Semester</label>
+                        <input type="text" name="semester" placeholder="e.g., 3" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-field">
+                        <label>Max. Marks</label>
+                        <input type="text" name="max_marks" value="30">
+                    </div>
+                    <div class="form-field">
+                        <label>Max. Time</label>
+                        <input type="text" name="max_time" value="90 Min">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-field">
+                        <label>Name of the Paper Setter</label>
+                        <input type="text" name="setter_name" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Section A: Short Answer Questions (10 Marks)</h3>
+                <p>Answer all questions. Each question carries 5 Marks.</p>
+                
+                {% for i in "12" %}
+                <div class="question-block">
+                    <label>Question {{ forloop.counter }}</label>
+                    <div class="question-row">
+                        <span>(a)</span>
+                        <textarea name="q{{i}}a" placeholder="Enter question (a)" required></textarea>
+                        <input type="text" name="q{{i}}a_k" class="k-level" placeholder="(K-Level)" required>
+                    </div>
+                    <div class="or-divider">OR</div>
+                    <div class="question-row">
+                        <span>(b)</span>
+                        <textarea name="q{{i}}b" placeholder="Enter question (b)" required></textarea>
+                        <input type="text" name="q{{i}}b_k" class="k-level" placeholder="(K-Level)" required>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-section">
+                <h3>Section B: Long Answer Questions (20 Marks)</h3>
+                <p>Answer all questions. Each question carries 10 Marks.</p>
+                
+                {% for i in "34" %}
+                <div class="question-block">
+                    <label>Question {{ i }}</label>
+                    <div class="question-row">
+                        <span>(a)</span>
+                        <textarea name="q{{i}}a" placeholder="Enter question (a)" required></textarea>
+                        <input type="text" name="q{{i}}a_k" class="k-level" placeholder="(K-Level)" required>
+                    </div>
+                    <div class="or-divider">OR</div>
+                    <div class="question-row">
+                        <span>(b)</span>
+                        <textarea name="q{{i}}b" placeholder="Enter question (b)" required></textarea>
+                        <input type="text" name="q{{i}}b_k" class="k-level" placeholder="(K-Level)" required>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn-submit">Generate Paper</button>
+        </form>
+    </div>
+</body>
+</html>
